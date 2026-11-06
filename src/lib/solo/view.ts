@@ -272,6 +272,14 @@ export class ViewTracker {
 
         if (p === null) return; // 未生：无知识图可 diff
 
+        // 出生刻守卫（评审 I-1 修复，2026-12-05）：到达出生可能同刻复用刚死槽位
+        //——本刻 result 的 rewards/deadNow/last_action/strike_events 均属**前任
+        // 住客**遗产（死亡罚金 −10 进累计制奖励、前任动作误归因 log.ownBroadcast/
+        // ownStrike*、prevSelfBall 误抑制 born-public 的 log.revealed）。match 层
+        // 记账已用入席前 playerSlot 跳过；本层同构——出生刻不消费该刻 result
+        //（③④⑥ 在空 prev 集上天然无差；新生儿本刻未行动，奖励自 0 起步）。
+        if (tick === m.playerSpawnTick) return;
+
         // 奖励累计（配置流 total 用引擎精确值；原料供四臂/分量组合）。长度守卫
         //（评审 I-1）：_grow 扩容刻的 rewards 按旧 n 分配——增长槽越界读 → NaN 污染
         this.lastTickReward = p < r.rewards.length ? r.rewards[p] : 0;

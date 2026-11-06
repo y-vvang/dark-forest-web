@@ -6,8 +6,9 @@ import type { OnlineView } from "./types";
 
 /**
  * ViewTracker 的在线宿主适配器。solo/view.ts 只认 SoloMatch 形状，但其运行期
- * 消费面仅七个成员（2026-10-12 逐行核实 + 2026-11-01 v2.5 增补：phase /
- * playerSlot / env / lastResult / getPendingInvader / getPendingOriginal / getEnd）
+ * 消费面仅八个成员（2026-10-12 逐行核实 + 2026-11-01 v2.5 增补 phase/playerSlot/
+ * env/lastResult/getPendingInvader/getPendingOriginal/getEnd；2026-12-05 评审 I-1
+ * 增 playerSpawnTick——出生刻守卫，同刻复用出生的 result 不归因新生儿）
  * ——本文件是全仓唯一的 SoloMatch 类型收口处（as unknown as SoloMatch），
  * solo 层零改动。
  *
@@ -18,6 +19,8 @@ export interface SeatHost {
     phase: Phase;
     playerSlot: number | null;
     lastResult: TickResult | null;
+    /** 入席刻快照（assignBirths 捕获）——ViewTracker 出生刻守卫（评审 I-1） */
+    playerSpawnTick: number;
     /** 飞行刻中的入侵者（awaiting-rechoice 时有效） */
     pendingInvader: number | null;
     end: EndView | null;
@@ -36,6 +39,9 @@ export function makeTrackerHost(host: SeatHost): ViewTracker {
         },
         get lastResult() {
             return host.lastResult;
+        },
+        get playerSpawnTick() {
+            return host.playerSpawnTick;
         },
         getPendingInvader: () => host.pendingInvader,
         // v2.5 重选视图：本刻原动作 = beginTick 锁定的 env._actions[victim]

@@ -71,8 +71,9 @@ export class SoloMatch {
     private pendingInvader: number | null = null;
     /** 被入侵刻的本刻原动作（重选视图的"保持原动作"数据源） */
     private pendingOriginal: { action: number; target: number } | null = null;
-    /** 玩家入席刻快照（v2.5 同刻复用会覆写槽位 spawn_tick——end.ticks 用本值） */
-    private playerSpawnTick = 0;
+    /** 玩家入席刻快照（v2.5 同刻复用会覆写槽位 spawn_tick——end.ticks 用本值；
+     *  ViewTracker 出生刻守卫亦读它——评审 I-1：出生刻 result 不归因新生儿） */
+    playerSpawnTick = 0;
     private end: EndView | null = null;
 
     constructor(
@@ -309,10 +310,10 @@ export class SoloMatch {
         const env = this.env;
         const result = env.resolve(re);
         this.lastResult = result;
-        this.assignBirths();
 
         // 玩家自身行为结果（感知过滤规则①：行为者知情权）。loot_to 长度守卫（评审
         // I-1）：_grow 扩容刻数组按旧 n 分配——增长槽越界读 undefined → NaN 污染。
+        // playerSlot 取入席前的值：本刻刚出生的玩家未行动（null → 跳过）。
         if (this.playerSlot !== null) {
             for (const ev of result.info.strike_events)
                 if (ev[0] === this.playerSlot && ev[2] === "killed") this.killsByPlayer++;
@@ -326,6 +327,15 @@ export class SoloMatch {
         // v2.5 同刻复用为缺省——玩家死亡的同刻其槽位可能即被复用（alive=1 新住客），
         // alive 判死会漏检 → 游戏不结束、玩家无缝操控新住客。事件流对复用时序免疫
         //（同在线 processDeaths 口径）；同刻复用会在装配前清死因（Q19）→ unknown。
+        //
+        // **判死先于 assignBirths**（走查回归 2026-11-06 "饿死在第 0 刻"）：到达
+        // 出生可能同刻复用刚死的槽位——死亡阶段（4-8）先于出生阶段（10），该槽位
+        // 的 died_this_tick 条目属于前任住客；先入席后判死会使新生玩家吃到前任的
+        // 死亡事件 → 进入即死（ticks 0、资源条显示新生儿资源）。在线侧 driver.ts
+        // 的 settleTick 同序（"先判死后入席"，:314-318）。
+        // ⚠ 用户警示（2026-12-03）：此序为**会话层补丁而非实验语义**（python env 无
+        // 玩家/入席概念——无实验权威可依）；实验世界池机制若变更（出生/死亡时序），
+        // 同步移植时须重审 solo finishTick 与 driver settleTick 的判死/入席顺序。
         if (this.playerSlot !== null) {
             const died = result.info.died_this_tick.find((d) => d[0] === this.playerSlot);
             if (died !== undefined) {
@@ -340,6 +350,7 @@ export class SoloMatch {
                 return;
             }
         }
+        this.assignBirths();
         if (result.done) {
             this.phase = "ended";
             this.end =

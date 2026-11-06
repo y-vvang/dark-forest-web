@@ -16,6 +16,7 @@ test("viewForSeat: reward nulled online, self/phase/end propagate", () => {
         env: quietEnv(),
         phase: "awaiting-action",
         playerSlot: 0,
+        playerSpawnTick: 1, // 入席刻（评审 I-1 出生刻守卫的在线接线）
         lastResult: null,
         pendingInvader: null,
         end: null,
@@ -26,6 +27,9 @@ test("viewForSeat: reward nulled online, self/phase/end propagate", () => {
     expect(view.self?.slot).toBe(0);
     expect(view.phase).toBe("awaiting-action");
     expect(view.markers[0].state).toBe("self");
+    // 适配器须透传入席刻（ViewTracker 出生刻守卫读它——缺线则在线 newborn 吃前任归因）；
+    // 白盒断言（m 为 private，结构化转型只为读值）
+    expect((tracker as unknown as { m: { playerSpawnTick: number } }).m.playerSpawnTick).toBe(1);
 
     host.phase = "ended";
     host.end = { kind: "won", nAlive: 3 };
@@ -40,6 +44,7 @@ test("queued host: ghost marker and no self until slot assigned", () => {
         env: quietEnv(),
         phase: "queued",
         playerSlot: null,
+        playerSpawnTick: -1,
         lastResult: null,
         pendingInvader: null,
         end: null,

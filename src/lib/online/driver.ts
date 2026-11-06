@@ -113,6 +113,7 @@ export function ensureRuntime(state: DriverState, token: string): SeatRuntime {
             phase: "queued",
             playerSlot: null,
             lastResult: null,
+            playerSpawnTick: -1,
             pendingInvader: null,
             end: null,
         };
@@ -377,6 +378,7 @@ function assignBirths(state: DriverState, rec: WorldRecord): void {
             rt.host.playerSlot = slot;
             rt.host.phase = "awaiting-action";
             rt.spawnTick = env.spawn_tick[slot]; // 入席即快照（同刻复用会覆写槽位值）
+            rt.host.playerSpawnTick = rt.spawnTick; // 出生刻守卫（评审 I-1）：出生刻 result 不归因新生儿
             state.seatArm[slot] = -1; // 人类席
         } else {
             state.seatArm[slot] = state.cursor % ARM_ROTATION.length;
