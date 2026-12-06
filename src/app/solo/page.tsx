@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n";
 import { V25_CONFIG, type EnvConfig } from "@/lib/engine/config";
 import { OPPONENTS } from "@/lib/opponents/catalog";
 import { serializeConfigDiff } from "@/lib/solo/cfg-io";
+import { parseSeed } from "@/lib/solo/seed";
 
 /**
  * /solo 对手选择（2026-10-10 用户修订）：预制策略与 v2.4 四臂模型**合并单一列表**
@@ -34,6 +35,10 @@ export default function SoloPage() {
     const opParam = OPPONENTS.filter((o) => selected.has(o.id))
         .map((o) => o.id)
         .join(",");
+    /** 世界种子（用户 2026-11-06；交互修订 2026-12-03）：留空随机；非法即时警告 + 禁开始钮 */
+    const [seedInput, setSeedInput] = useState("");
+    const seedNum = parseSeed(seedInput);
+    const seedValid = seedInput.trim() === "" || seedNum !== null;
 
     const start = () => {
         window.sessionStorage.setItem("df.env-cfg", serializeConfigDiff(cfg));
@@ -86,9 +91,26 @@ export default function SoloPage() {
                     </p>
                 </Panel>
 
-                {selected.size > 0 && opParam !== "" ? (
+                <Panel title={t("solo.seed")}>
+                    <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={16}
+                        value={seedInput}
+                        onChange={(e) => setSeedInput(e.target.value)}
+                        aria-label={t("solo.seed")}
+                        aria-invalid={!seedValid}
+                        placeholder={t("solo.seed.placeholder")}
+                        className={`tnum w-full rounded-panel border bg-panel px-2 py-1 text-left text-sm text-ink focus:border-strong placeholder:text-faint ${
+                            seedValid ? "border-subtle" : "border-lethal"
+                        }`}
+                    />
+                    {!seedValid && <p className="mt-2 text-xs text-lethal">{t("solo.seed.invalid")}</p>}
+                </Panel>
+
+                {selected.size > 0 && opParam !== "" && seedValid ? (
                     <Link
-                        href={`/match?op=${opParam}`}
+                        href={`/match?op=${opParam}${seedNum !== null ? `&seed=${seedNum}` : ""}`}
                         onClick={start}
                         className="rounded-panel bg-self px-4 py-3 text-center text-base font-bold text-panel hover:opacity-90"
                     >

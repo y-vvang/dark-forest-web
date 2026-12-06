@@ -48,6 +48,10 @@ export const zh: Dict = {
     "solo.disclosure": "动作画像来自 150 回合混战池（单训练种子），仅供强度参考。",
     "solo.loading": "正在装载对手模型…",
 
+    "solo.seed": "世界种子",
+    "solo.seed.placeholder": "留空以生成随机种子",
+    "solo.seed.invalid": "种子须为非负安全整数",
+
     "solo.config": "世界常量",
     "solo.config.g.clock": "时长",
     "solo.config.g.detect": "探测",
@@ -145,6 +149,7 @@ export const zh: Dict = {
     "log.ownReveal": "你揭露了 #{id}——下刻起全体可见",
     "log.revealed": "你的坐标已被公开——你不知道是谁干的",
     "log.born": "一个新文明诞生了",
+    "log.seed": "世界种子：{seed}",
     "log.dark": "已知信号消失",
     "log.death": "你死了。死因：{cause}。存活 {ticks} 刻。",
 
@@ -173,6 +178,8 @@ export const zh: Dict = {
     "end.advisorUsed": "本局使用过模型参谋",
     "end.again": "再来一局",
     "end.home": "返回首页",
+    "end.seed": "世界种子：{seed}",
+    "end.seedCopied": "已复制",
 
     "online.title": "在线排队",
     "online.position": "排队位置 #{n}",
@@ -191,6 +198,7 @@ export const zh: Dict = {
     "online.autoCommit": "选择即时生效，并每刻自动延续，直到你改变它",
 
     "aria.civ": "文明 #{id} · {state} · 科技 {tech} · 资源 {res}",
+    "aria.copySeed": "复制世界种子",
     "aria.civ.plain": "文明 #{id} · {state}",
 
     "label.sealed": "封存",

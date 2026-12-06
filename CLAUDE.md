@@ -190,7 +190,7 @@ PYTHONUTF8=1 python3 smoke_v24.py                           # v2.4 冒烟
 bun run dev        # 开发服务器
 bun run build      # 生产构建（/ 等页面静态预渲染 + 4 个 /api/online/* 路由动态）
 bun run check      # typegen + eslint + tsc --noEmit（zh 词典完整性由 tsc 编译保证）
-bun test           # 全部测试（引擎金标准回放/argsort 矢量 + 对手奇偶 + 单机会话/感知/门 parity/奖励/配置 + 在线层记录/驱动/窗口机器/服务；226 用例 ~2s）
+bun test           # 全部测试（引擎金标准回放/argsort 矢量 + 对手奇偶 + 单机会话/感知/门 parity/奖励/配置 + 在线层记录/驱动/窗口机器/服务；235 用例 ~2s）
 bun run purge:online  # 手动清 Upstash 在线命名空间 df:online:*（dev 卫生；产线世界持久永不清）
 
 # 金标准与模型资产的再生成（开发期 Python，只读引用 experiment/ 的 *_v25 模块）
@@ -282,6 +282,14 @@ TS 环境移植完成的判定标准（全部通过才可接 UI）：
   忽略未知键；SoloMatch 构造注入 cfg。**奖励展示**（配置流 + 四臂固定参数对比）与**模型参谋**
   （五模型 greedy 零 RNG；用过即终局披露）走 `TickResult.rewardDetail`（TS-only 诊断，不进 info、
   不参与 parity）与 `dqn.act`；机制见 game-mechanics.md §7.1。
+- **走查轮（2026-11-06）**：solo `finishTick` 判死先于 `assignBirths`（对齐在线 driver
+  "先判死后入席"——到达出生同刻复用刚死槽位不再吃前任 `died_this_tick` 条目，"第 0 刻饿死"
+  假终局根除；EndOverlay 死因映射 +unknown——原静默回落 cause.starve）。⚠ 判死先于入席（`8bf94a0`）是**会话层补丁而非实验语义**（用户警示 2026-12-03）——实验世界池机制若变更，同步时须重审
+  solo finishTick 与 driver settleTick 的判死/入席顺序。**世界种子**：/solo 开始钮上方种子
+  输入（留空随机；`&seed=` URL 传参，`src/lib/solo/seed.ts` parseSeed 非负安全整数——
+  交互修订 2026-12-03：非法即时警告 border-lethal + 禁开始钮、placeholder 提示、左对齐）；
+  日志首行 `log.seed` + 终局卡片 `end.seed` 可点击复制（`end.seedCopied`）——同种子+同对手+
+  同配置+同玩家行动 = 同一世界（世界常量经配置面板塑形世界——复现须同配置，评审 M-B）。
 - useSearchParams 必须包 Suspense 外壳（Next 16 预渲染；/match 的 MatchConsole 模式）。
 - 组件层标记类型 = **CivLike**（marker.tsx 定义）：MockCiv 已退役；/online 大厅 mock 亦随在线真实接线退役（2026-10-14）——
   mock.ts 只剩 legend-hero 标本。

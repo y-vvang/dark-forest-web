@@ -303,6 +303,19 @@ reports/v25_brief.md §3 的 last-50ep 训练画像）；champion 画像源自 v
 | `solo.config.rewardNote` | 奖励参数只改变你的奖励数值，不影响对手模型行为。 | Reward settings change only your reward numbers — opponent models are frozen policies. |
 | `solo.config.dirty` | 已改 {n} 项 | {n} modified |
 
+**世界种子**（2026-11-06 用户需求；2026-12-03 交互修订——placeholder 代替 hint 行、非法即警
+告并禁开始钮、终局可点击复制、日志首行披露；§10.5/§10.8/§10.14a）：
+
+| 键 | 中文 | English |
+|---|---|---|
+| `solo.seed` | 世界种子 | World seed |
+| `solo.seed.placeholder` | 留空以生成随机种子 | Leave empty for a random seed |
+| `solo.seed.invalid` | 种子须为非负安全整数 | Seed must be a non-negative safe integer |
+| `log.seed` | 世界种子：{seed} | World seed: {seed} |
+| `end.seed` | 世界种子：{seed} | World seed: {seed} |
+| `end.seedCopied` | 已复制 | Copied |
+| `aria.copySeed` | 复制世界种子 | Copy the world seed |
+
 参数字段标签 = 参数名 mono 读数（`tMax`、`pDetectBase`…——技术记号属数据展示非文案，
 同对手卡 arm id 先例）；每字段带默认值对照（mono dim）。
 
@@ -432,7 +445,9 @@ i18n 规范见 §12——HTML 原型以 §9–§12 为完整依据。
 ### 10.5 日志 `event-log`
 `role="log" aria-live="polite"`，高 ≈160px `overflow-y-auto`（细滚动条 strong/panel）。
 行 = `[041]`（dim）+ 事件文本（text-base）；致死 `text-lethal`、封存 `text-domain`、
-诞生 `text-resource`、坐标与数字 dim。新行 `log-in` 一次。
+诞生 `text-resource`、坐标与数字 dim。新行 `log-in` 一次。**单人日志首行常驻世界种子**
+（`[000] 世界种子：{seed}`——页面层前置，`log.seed`；2026-12-03 用户需求，与终局披露
+同源）。
 **自动置底**（2026-10-09）：新条目出现时容器 `scrollTop = scrollHeight`（瞬时赋值，
 非动画——不违反 §1.5 CSS-only 原则；无条件置底，不做近底探测）。
 
@@ -475,7 +490,10 @@ i18n 规范见 §12——HTML 原型以 §9–§12 为完整依据。
 遮罩同上；卡片 `border-strong`。**死亡态**：`你死了`（text-xl lethal）+
 `死因：饿死 · 存活 111 刻 · 击杀 2 · 缴获 13.4`（dim），主钮 `再来一局`（self 实心）。
 **存活态**：`你活到了终局`（text-xl self）+ `250 刻 · 终局存活者 N 名`（dim），
-主钮 `返回首页`。
+主钮 `返回首页`。**任何终态附世界种子行** `世界种子：{seed}`（仅单人传入——2026-11-06 用户需求 `end.seed`；
+**可点击复制**（2026-12-03：button，点写剪贴板并附 `已复制` 标记 `end.seedCopied`——
+`aria.copySeed`；剪贴板不可用则静默；随机/手填同显，同种子 + 同对手 + 同配置 + 同玩家行动 =
+同一世界——**世界常量配置亦塑形世界**，复现须同配置（评审 M-B 披露，2026-12-05））。
 
 ### 10.9 图例 hero `legend-hero`（首页主角 = 新手教学）
 一排 5 个标本格：自己（琥珀）→ 已知（暗青空心）→ 已观测（青实心+数据标签）→ 公开（白环）→
@@ -539,6 +557,15 @@ greedy argmax（ε=0，不消耗会话随机流——与对局推进完全隔离
 - 奖励节头部附**奖励臂预设**四钮（默认/a/b/c/d mono 短标签——设五参数）+ `恢复默认`；
 - 两条披露常驻面板脚注：`默认即实验参数…明示偏离` + `奖励参数…不影响对手模型行为`；
 - 开始对局时差集序列化写 sessionStorage（`df.env-cfg`），/match 读取（缺省/损坏 = 默认）。
+
+### 10.14a 世界种子行（2026-11-06 用户需求；2026-12-03 交互修订）
+/solo 开始钮上方的紧凑面板（`solo.seed`）：文本输入（text-sm tnum **左对齐**，
+inputMode=numeric，maxlength 16，样式同 §10.14 number 输入）+ placeholder
+`solo.seed.placeholder`（`留空以生成随机种子`，placeholder:text-faint——不单设 hint 行）。
+留空 = 随机（现行为）；**非法输入（非非负安全整数）即时警告**：输入框 `border-lethal`
+（aria-invalid）+ `solo.seed.invalid`（text-xs lethal）+ 开始钮禁用。合法非空经 URL
+`&seed=` 传 /match（parseSeed 判定；手改 URL 非法由 /match 兜回随机）。终局卡片披露
+实际种子（§10.8 `end.seed`，可点击复制）；日志首行同披露（§10.5）。
 
 ## 11. 五屏线框
 

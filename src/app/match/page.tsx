@@ -55,7 +55,7 @@ function MatchConsole() {
     const { t } = useI18n();
     const router = useRouter();
     const params = useSearchParams();
-    const session = useSoloMatch(params.get("op"));
+    const session = useSoloMatch(params.get("op"), params.get("seed"));
     // 模型 B（用户确认 2026-10-09）：格只「选择」，执行按钮是唯一提交入口。
     // 姿态（静默/发展）跨刻保留；一次性动作为 pending，刻后回退姿态。
     const [armed, setArmed] = useState<ActionId | null>(null);
@@ -224,10 +224,13 @@ function MatchConsole() {
                     </div>
                 </div>
 
-                <EventLog events={v.log} />
+                {/* 日志首行常驻世界种子（用户 2026-12-03——与终局披露同源，复现入口） */}
+                <EventLog
+                    events={[{ tick: 0, key: "log.seed", params: { seed: session.seed } }, ...v.log]}
+                />
 
                 {v.end !== null && (
-                    <EndOverlay end={v.end} advised={session.advised} tMax={v.tMax} />
+                    <EndOverlay end={v.end} advised={session.advised} tMax={v.tMax} seed={session.seed} />
                 )}
             </main>
         </div>

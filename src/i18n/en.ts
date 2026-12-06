@@ -55,6 +55,10 @@ export const en = {
         "Action profiles are from a 150-episode mixed pool (single training seed) — indicative only.",
     "solo.loading": "Loading opponent models…",
 
+    "solo.seed": "World seed",
+    "solo.seed.placeholder": "Leave empty for a random seed",
+    "solo.seed.invalid": "Seed must be a non-negative safe integer",
+
     "solo.config": "World constants",
     "solo.config.g.clock": "Clock",
     "solo.config.g.detect": "Detection",
@@ -162,6 +166,7 @@ export const en = {
     "log.ownReveal": "You revealed #{id} — public to all next tick",
     "log.revealed": "Your coordinates are now public — you don't know by whom",
     "log.born": "A new civilization is born",
+    "log.seed": "World seed: {seed}",
     "log.dark": "A known contact went dark",
     "log.death": "You are dead. Cause: {cause}. Survived {ticks} ticks.",
 
@@ -190,6 +195,8 @@ export const en = {
     "end.advisorUsed": "Model advice was used this run",
     "end.again": "Play again",
     "end.home": "Return home",
+    "end.seed": "World seed: {seed}",
+    "end.seedCopied": "Copied",
 
     "online.title": "Online queue",
     "online.position": "Queue position #{n}",
@@ -208,6 +215,7 @@ export const en = {
     "online.autoCommit": "Your pick takes effect at once and repeats each tick until changed",
 
     "aria.civ": "Civ #{id} · {state} · tech {tech} · res {res}",
+    "aria.copySeed": "Copy the world seed",
     "aria.civ.plain": "Civ #{id} · {state}",
 
     "label.sealed": "sealed",

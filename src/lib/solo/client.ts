@@ -18,6 +18,7 @@ import { act, loadModel, type ModelWeights } from "@/lib/opponents/dqn";
 import { readEnvConfig } from "@/lib/solo/cfg-io";
 import { N_ACTIONS, OBS_DIM } from "@/lib/engine/types";
 import { SoloMatch } from "@/lib/solo/match";
+import { parseSeed } from "@/lib/solo/seed";
 import { ViewTracker, type MatchView } from "@/lib/solo/view";
 
 export type LoadState =
@@ -43,9 +44,11 @@ export interface MatchSession {
     advise: () => Promise<Advice[]>;
     /** 本局是否用过参谋（诚实披露——终局弹窗标记） */
     advised: boolean;
+    /** 本局世界种子（URL 指定或随机生成——终局 end.seed 披露源，用户 2026-11-06） */
+    seed: number;
 }
 
-export function useSoloMatch(opParam: string | null): MatchSession {
+export function useSoloMatch(opParam: string | null, seedParam: string | null): MatchSession {
     const [state, setState] = useState<LoadState>({ status: "loading" });
     const [advised, setAdvised] = useState(false);
     const matchRef = useRef<SoloMatch | null>(null);
@@ -53,14 +56,17 @@ export function useSoloMatch(opParam: string | null): MatchSession {
     /** 参谋权重缓存（臂 id → 权重；懒加载） */
     const advisorWeights = useRef<Map<string, ModelWeights>>(new Map());
 
-    // 种子：会话内一次（crypto 随机；console.info 便于排障复现）
+    // 种子：URL 参数优先（用户 2026-11-06 种子设置）；非法/缺席 → crypto 随机
+    //（原行为；随机分支 console.info 便于排障——终局卡片披露实际种子）
     const seed = useMemo(() => {
+        const s = parseSeed(seedParam);
+        if (s !== null) return s;
         const buf = new Uint32Array(1);
         crypto.getRandomValues(buf);
-        const s = buf[0] >>> 1;
-        console.info("[darkforest] match seed", s);
-        return s;
-    }, []);
+        const r = buf[0] >>> 1;
+        console.info("[darkforest] match seed", r);
+        return r;
+    }, [seedParam]);
 
     const ids = useMemo(
         () => (opParam ?? "").split(",").map((x) => x.trim()).filter((x) => x !== ""),
@@ -139,6 +145,7 @@ export function useSoloMatch(opParam: string | null): MatchSession {
 
     return {
         state,
+        seed,
         submitAction: (action, target) => {
             const m = matchRef.current;
             if (m === null) return;

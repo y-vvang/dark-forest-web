@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useState } from "react";
 
 import { useI18n, type MessageKey } from "@/i18n";
 import type { EndView } from "@/lib/solo/match";
@@ -33,16 +34,26 @@ export function EndOverlay({
     end,
     advised,
     tMax,
+    seed,
     onAgain,
     againLabel,
 }: {
     end: EndView;
     advised?: boolean;
     tMax?: number;
+    /** 世界种子披露（用户 2026-11-06）：单人传入、在线不传（隐藏）——复现同一世界 */
+    seed?: number;
     onAgain?: () => void;
     againLabel?: MessageKey;
 }) {
     const { t } = useI18n();
+    // 种子点击复制（用户 2026-12-03）：写剪贴板并附"已复制"标记；非安全上下文/权限失败静默
+    const [copied, setCopied] = useState(false);
+    const copySeed = () => {
+        const clip = navigator.clipboard;
+        if (clip === undefined || seed === undefined) return;
+        void clip.writeText(String(seed)).then(() => setCopied(true), () => {});
+    };
 
     return (
         <div className="fixed inset-0 z-50 grid place-items-center bg-void/80 p-4">
@@ -74,6 +85,17 @@ export function EndOverlay({
                         <h2 className="text-xl text-dim">{t("end.unborn.title")}</h2>
                         <p className="mt-2 text-base text-dim">{t("end.unborn.body")}</p>
                     </>
+                )}
+                {seed !== undefined && (
+                    <button
+                        type="button"
+                        onClick={copySeed}
+                        aria-label={t("aria.copySeed")}
+                        className="tnum mt-2 text-base text-dim underline decoration-dotted underline-offset-4 hover:text-ink"
+                    >
+                        {t("end.seed", { seed })}
+                        {copied && <span className="ml-1 text-xs text-faint">{t("end.seedCopied")}</span>}
+                    </button>
                 )}
                 {advised === true && (
                     <p className="mt-3 text-xs text-faint">{t("end.advisorUsed")}</p>
